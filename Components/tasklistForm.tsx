@@ -1,32 +1,48 @@
 import { StatusBar } from 'expo-status-bar';
 import { Button, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import React, { useState, useEffect } from 'react';
 
 import TaskListItem from './tasklistItem';
 
+import React, { useState } from 'react';
+import useTasklist from '../Hooks/useTasklist';
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
+// Vanhat importit
+//import { Task } from '../Hooks/useTasklist';
+//import AsyncStorage from '@react-native-async-storage/async-storage';
 
 
 export default function TaskList() {
 
-type Task = {
-    id: number;
-    taskName: string;
-    status: boolean;
-};
+
+// Vanhat tilamuuttujat 
+    //const [loading, setLoading] = useState<boolean>(false);
+    //const [tasks, setNewTask] = useState<Task[]>([]);
+
+// Tallennetaa ns. viimeisimmän ID joka noudetaan käynnistäessä
+    //const [latestId, setLatestId] = useState<number>(0);
 
 
-    const [tasks, setNewTask] = useState<Task[]>([]);
+
+
+    // textin useState jää tänne, latestId ja tasks menee reduceriin
+    // loading poistetaan koska sitä ei enään käytetä
     const [text, setText] = useState('');
+   
+const {
+    state,
+    handleAddTask,
+    handleRemoveTask,
+    handleMarkTask
+} = useTasklist();
 
-    // Tallennetaa ns. viimeisimmän ID joka noudetaan käynnistäessä
-    const [latestId, setLatestId] = useState<number>(0);
+const tasks = state.tasks;
+   
 
-    const [loading, setLoading] = useState<boolean>(false);
+// VANHA KOODI
 
-
+// useTasklist hook hoitaa nämä
+/*
 // AsyncStorage koodi
 
     // Noutaa aiemmat Todo taskit puhelimen muistista
@@ -79,19 +95,22 @@ useEffect(() => {
         saveTasks();
     }
 }, [tasks, latestId, loading]);
+*/
+// VANHA KOODI LOPPUU
 
-// AsyncStorage koodi loppuu
 
 
-// Loput funktiot (addToList, removeTask, ja  markTask)
+
+
+// Funktiot (addToList, removeTask, ja  markTask)
 
 function addToList() {
     
     if (text.trim() === '') {
         return;
     }
-    
-    const newId = latestId + 1;
+
+    const newId = state.latestId + 1;
 
     const newTask = {
         id: newId,
@@ -99,11 +118,19 @@ function addToList() {
         status: false
     };
 
-    setLatestId(newId);
-    setNewTask([...tasks, newTask]);
+    // Vanhat statet
+    //setLatestId(newId);
+    //setNewTask([...tasks, newTask]);
+
+
+    // Lisätty hookista 
+    handleAddTask(newTask);
     setText('');
 }
 
+
+// mark- ja removeTask funktiot siirretty hookkiin
+/*
 // Tehtävänanto ei tainnut vaatia tätä? Tekaisin silti koska oli id:eiden kanssa hankaluuksia
 function removeTask(id: number) {
     setNewTask(tasks.filter((task) => task.id !== id));
@@ -113,7 +140,7 @@ function removeTask(id: number) {
 function markTask(id: number) {
     setNewTask(tasks.map(task => (task.id === id ? { ...task, status: !task.status } : task)));
 }
-
+*/
 
 
 // Renderöinti
@@ -137,8 +164,14 @@ return (
       <TaskListItem
         key={task.id}
         task={task}
-        deleteTask={removeTask}
-        toggleCompleted={markTask}
+
+        // handleRemove ja -markTask on hookista, kommenteissa on vanhat funktiokutsut
+        //deleteTask={removeTask}
+        //toggleCompleted={markTask}
+
+        deleteTask={handleRemoveTask}
+        toggleCompleted={handleMarkTask}
+
       />
     ))}
 

@@ -22,25 +22,30 @@ export default function TaskListItem({
 
     return (
         <View style={TaskListStyles.taskStyle}>
-            
+
             {/*Taskin otsikkoa painettaessa status vaihtuu ja punainen viiva merkitsee sen tehdyksi */}
-            <Pressable 
-            onPress={() => toggleCompleted(task.id)}
-            style={{ flex: 1 }}
+            <Pressable
+                onPress={() => {
+                    //console.log('Painettu ID:', task.id); 
+                    toggleCompleted(task.id)
+                }}
+                style={{ flex: 1, backgroundColor: 'lightblue', minHeight: 40 }}
             >
-                <Text style={{
-                    textAlign: 'center',
-                    textDecorationLine: task.status ? 'line-through' : 'none',
-                    textDecorationColor: 'red',
-                    fontSize: 16,
-                }}>
-                    {task.taskName}
-                </Text>
+                <Text style={[
+    TaskListStyles.taskText,
+    {
+        textDecorationLine: task.status ? 'line-through' : 'none',
+        color: task.status ? 'red' : 'black',
+
+    }
+]}>
+    {task.taskName}
+</Text>
             </Pressable>
 
 
 
-{/*Poistonappi */}
+            {/*Poistonappi */}
             <Pressable
                 style={TaskListStyles.buttonStyle}
                 onPress={() => deleteTask(task.id)}
@@ -62,6 +67,12 @@ const TaskListStyles = StyleSheet.create({
         height: 80,
         borderBottomWidth: 1,
 
+    },
+
+    taskText: {
+        textAlign: 'center',
+        textDecorationColor: 'black',
+        fontSize: 16,
     },
 
     buttonStyle: {
